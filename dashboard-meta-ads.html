@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Ads Report — Infinity Colchões · Março 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0f0f11;
+    --bg2: #17171a;
+    --bg3: #1e1e22;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --accent: #4f8ef7;
+    --accent2: #7c6af5;
+    --green: #34d399;
+    --orange: #fb923c;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 48px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(79,142,247,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: 100px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(124,106,245,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hdr-left { position: relative; z-index: 1; }
+  .hdr-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: var(--mono);
+    margin-bottom: 8px;
+  }
+  .hdr-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hdr-sub {
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hdr-sub span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .hdr-right {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .period-badge {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .generated {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* MAIN */
+  .main { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+
+  /* METRICS GRID */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .mc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .mc:hover { border-color: var(--border2); }
+  .mc-accent {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 12px 12px 0 0;
+  }
+  .mc-lbl {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 10px;
+    font-family: var(--mono);
+  }
+  .mc-val {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .mc-sub { font-size: 11px; color: var(--text3); }
+
+  /* SECTIONS */
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media(max-width: 900px) { .row2, .row3 { grid-template-columns: 1fr; } }
+
+  .sec {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .sec:hover { border-color: var(--border2); }
+  .sec-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sec-title {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+  .leg {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text2);
+    flex-wrap: wrap;
+  }
+  .leg span { display: flex; align-items: center; gap: 5px; }
+  .leg i { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .ch-wrap { position: relative; width: 100%; }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { border-bottom: 1px solid var(--border2); }
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    letter-spacing: 0.02em;
+  }
+  .b1 { background: rgba(79,142,247,0.15); color: #93bbff; }
+  .b2 { background: rgba(52,211,153,0.12); color: #6ee7b7; }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 40px;
+    padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-left { font-size: 12px; color: var(--text3); font-family: var(--mono); }
+  .footer-right { font-size: 12px; color: var(--text3); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .mc { animation: fadeUp 0.4s ease both; }
+  .mc:nth-child(1){ animation-delay:0.05s }
+  .mc:nth-child(2){ animation-delay:0.10s }
+  .mc:nth-child(3){ animation-delay:0.15s }
+  .mc:nth-child(4){ animation-delay:0.20s }
+  .mc:nth-child(5){ animation-delay:0.25s }
+  .sec { animation: fadeUp 0.5s ease both; animation-delay: 0.3s; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="hdr-left">
+    <div class="hdr-label">Meta Ads · Relatório de Performance</div>
+    <h1 class="hdr-title">Infinity Colchões</h1>
+    <div class="hdr-sub">
+      <span><span class="dot"></span> 2 campanhas ativas</span>
+      <span>Conta 298402504313364</span>
+      <span>WhatsApp Conversions</span>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="period-badge">01 mar 2026 — 31 mar 2026</div>
+    <div class="generated">Gerado em abril de 2026</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="metrics" id="metrics"></div>
+
+  <div class="sec">
+    <div class="sec-hdr">
+      <div class="sec-title">Impressões & cliques — visão diária</div>
+      <div class="leg">
+        <span><i style="background:#4f8ef7"></i>Impressões (barras)</span>
+        <span><i style="background:#fb923c;border-radius:50%"></i>Cliques (linha)</span>
+      </div>
+    </div>
+    <div class="ch-wrap" style="height:240px">
+      <canvas id="ch1" role="img" aria-label="Impressões e cliques por dia em março 2026">Gráfico de impressões e cliques diários.</canvas>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="sec">
+      <div class="sec-hdr">
+        <div class="sec-title">CTR diário por campanha (%)</div>
+        <div class="leg">
+          <span><i style="background:#a78bfa"></i>Caçadores de Oferta</span>
+          <span><i style="background:#34d399"></i>Mostrar a loja</span>
+        </div>
+      </div>
+      <div class="ch-wrap" style="height:200px">
+        <canvas id="ch2" role="img" aria-label="CTR diário por campanha">CTR por campanha.</canvas>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr">
+        <div class="sec-title">Valor gasto por dia (R$)</div>
+      </div>
+      <div class="ch-wrap" style="height:200px">
+        <canvas id="ch3" role="img" aria-label="Valor gasto por dia">Gasto diário.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hdr">
+      <div class="sec-title">Conversas iniciadas no WhatsApp — por dia</div>
+    </div>
+    <div class="ch-wrap" style="height:160px">
+      <canvas id="ch4" role="img" aria-label="Conversas iniciadas por dia">Conversas WhatsApp por dia.</canvas>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hdr">
+      <div class="sec-title">Desempenho consolidado por campanha</div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="tbl"></table>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-left">Meta Ads · Infinity Colchões · Março 2026</div>
+  <div class="footer-right">Dados exportados via Meta Ads Manager</div>
+</footer>
+
+<script>
+const RAW = [
+["2026-03-01","Caçadores",2693,8,2,3745,37.36,0.21],
+["2026-03-01","Mostrar",18410,16,0,19471,28.21,0.08],
+["2026-03-02","Caçadores",2241,6,0,3289,42.17,0.18],
+["2026-03-02","Mostrar",17130,11,0,18676,25.60,0.06],
+["2026-03-03","Caçadores",3629,15,6,5041,64.49,0.30],
+["2026-03-03","Mostrar",15366,13,0,16186,22.88,0.08],
+["2026-03-04","Caçadores",3013,10,1,5100,52.84,0.20],
+["2026-03-04","Mostrar",15249,6,0,16171,24.46,0.04],
+["2026-03-05","Caçadores",1852,8,2,4500,38.06,0.18],
+["2026-03-05","Mostrar",14900,8,0,15892,24.39,0.05],
+["2026-03-06","Caçadores",1916,5,0,2626,35.28,0.19],
+["2026-03-06","Mostrar",14526,8,0,15573,24.70,0.05],
+["2026-03-07","Caçadores",3489,5,0,4584,43.00,0.11],
+["2026-03-07","Mostrar",15052,13,0,16075,24.65,0.08],
+["2026-03-08","Caçadores",1735,7,1,2828,29.50,0.25],
+["2026-03-08","Mostrar",18032,17,0,18816,28.08,0.09],
+["2026-03-09","Caçadores",2064,4,2,3368,48.81,0.12],
+["2026-03-09","Mostrar",16237,10,0,17236,24.98,0.06],
+["2026-03-10","Caçadores",3334,12,5,5006,71.24,0.24],
+["2026-03-10","Mostrar",13933,7,0,15135,23.41,0.05],
+["2026-03-11","Caçadores",1855,8,1,2807,45.82,0.29],
+["2026-03-11","Mostrar",14230,15,0,15342,24.24,0.10],
+["2026-03-12","Caçadores",1677,2,0,2327,54.00,0.09],
+["2026-03-12","Mostrar",15147,12,0,15838,25.23,0.08],
+["2026-03-13","Caçadores",1260,2,1,1844,23.98,0.11],
+["2026-03-13","Mostrar",14594,11,0,15650,24.70,0.07],
+["2026-03-14","Caçadores",1742,12,1,2608,41.09,0.46],
+["2026-03-14","Mostrar",14928,13,0,15668,24.36,0.08],
+["2026-03-15","Caçadores",1518,9,1,2193,34.02,0.41],
+["2026-03-15","Mostrar",16516,22,0,17733,27.25,0.12],
+["2026-03-16","Caçadores",1789,3,0,2527,50.63,0.12],
+["2026-03-16","Mostrar",15177,12,0,16387,25.18,0.07],
+["2026-03-17","Caçadores",2146,9,1,3084,57.50,0.29],
+["2026-03-17","Mostrar",14457,11,1,15413,24.90,0.07],
+["2026-03-18","Caçadores",2600,11,3,3752,61.76,0.29],
+["2026-03-18","Mostrar",14114,12,0,15009,24.61,0.08],
+["2026-03-19","Caçadores",1987,7,0,2804,38.39,0.25],
+["2026-03-19","Mostrar",13644,9,0,14958,24.89,0.06],
+["2026-03-20","Caçadores",2391,7,3,3481,38.70,0.20],
+["2026-03-20","Mostrar",14009,11,0,14448,24.64,0.08],
+["2026-03-21","Caçadores",2307,8,1,3352,31.85,0.24],
+["2026-03-21","Mostrar",13937,11,0,14792,23.52,0.07],
+["2026-03-22","Caçadores",2876,8,3,3583,32.10,0.22],
+["2026-03-22","Mostrar",15454,15,0,16806,26.78,0.09],
+["2026-03-23","Caçadores",3553,9,0,4886,49.63,0.18],
+["2026-03-23","Mostrar",14640,13,0,15819,26.22,0.08],
+["2026-03-24","Caçadores",4794,17,4,6483,67.00,0.26],
+["2026-03-24","Mostrar",14333,9,0,14708,25.10,0.06],
+["2026-03-25","Caçadores",2856,12,2,3930,41.95,0.31],
+["2026-03-25","Mostrar",13088,12,0,13986,24.08,0.09],
+["2026-03-26","Caçadores",2609,5,0,3580,43.87,0.14],
+["2026-03-26","Mostrar",13638,5,0,14169,25.07,0.04],
+["2026-03-27","Caçadores",3120,9,2,4123,40.74,0.22],
+["2026-03-27","Mostrar",13795,14,0,14472,24.95,0.10],
+["2026-03-28","Caçadores",3830,12,1,5105,39.70,0.24],
+["2026-03-28","Mostrar",13179,3,0,14039,22.76,0.02],
+["2026-03-29","Caçadores",4245,18,3,5649,48.01,0.32],
+["2026-03-29","Mostrar",16578,13,0,17071,27.40,0.08],
+["2026-03-30","Caçadores",2643,8,1,3802,37.06,0.21],
+["2026-03-30","Mostrar",15645,12,0,16412,26.38,0.07],
+["2026-03-31","Caçadores",864,3,1,1019,12.84,0.29],
+["2026-03-31","Mostrar",12610,3,0,13472,23.06,0.02]
+];
+
+const days = [...new Set(RAW.map(r=>r[0]))].sort();
+const byDay = {};
+days.forEach(d=>{ byDay[d]={imp:0,clk:0,conv:0,spent:0,ctrC:0,ctrM:0}; });
+RAW.forEach(r=>{
+  const [day,camp,,clk,conv,imp,spent,ctr] = r;
+  byDay[day].imp+=imp; byDay[day].clk+=clk; byDay[day].conv+=conv; byDay[day].spent+=spent;
+  if(camp==="Caçadores") byDay[day].ctrC=ctr; else byDay[day].ctrM=ctr;
+});
+
+const totalImp=RAW.reduce((s,r)=>s+r[5],0);
+const totalClk=RAW.reduce((s,r)=>s+r[3],0);
+const totalConv=RAW.reduce((s,r)=>s+r[4],0);
+const totalSpent=RAW.reduce((s,r)=>s+r[6],0);
+const avgCtr=(totalClk/totalImp*100).toFixed(2);
+const cpc=(totalSpent/totalClk).toFixed(2);
+
+const n=(v,dec=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+
+document.getElementById('metrics').innerHTML=`
+  <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,#4f8ef7,#7c6af5)"></div><div class="mc-lbl">Impressões</div><div class="mc-val">${n(totalImp)}</div><div class="mc-sub">total no período</div></div>
+  <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,#fb923c,#f472b6)"></div><div class="mc-lbl">Cliques</div><div class="mc-val">${n(totalClk)}</div><div class="mc-sub">link clicks</div></div>
+  <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,#a78bfa,#818cf8)"></div><div class="mc-lbl">CTR médio</div><div class="mc-val">${avgCtr}%</div><div class="mc-sub">todas campanhas</div></div>
+  <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,#34d399,#059669)"></div><div class="mc-lbl">Conversas</div><div class="mc-val">${n(totalConv)}</div><div class="mc-sub">WhatsApp iniciadas</div></div>
+  <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div><div class="mc-lbl">Gasto total</div><div class="mc-val">R$&nbsp;${n(totalSpent,2)}</div><div class="mc-sub">investimento</div></div>
+  <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,#f472b6,#ec4899)"></div><div class="mc-lbl">CPC médio</div><div class="mc-val">R$&nbsp;${cpc}</div><div class="mc-sub">custo por clique</div></div>
+`;
+
+const labels=days.map(d=>d.slice(5));
+const imps=days.map(d=>byDay[d].imp);
+const clks=days.map(d=>byDay[d].clk);
+const spents=days.map(d=>parseFloat(byDay[d].spent.toFixed(2)));
+const convs=days.map(d=>byDay[d].conv);
+const ctrC=days.map(d=>byDay[d].ctrC);
+const ctrM=days.map(d=>byDay[d].ctrM);
+
+const gridColor='rgba(255,255,255,0.05)';
+const tickColor='#555';
+
+new Chart(document.getElementById('ch1'),{
+  data:{labels,datasets:[
+    {type:'bar',label:'Impressões',data:imps,backgroundColor:'rgba(79,142,247,0.5)',borderColor:'rgba(79,142,247,0.8)',borderWidth:1,borderRadius:3,yAxisID:'y',order:2},
+    {type:'line',label:'Cliques',data:clks,borderColor:'#fb923c',backgroundColor:'transparent',pointRadius:2,pointBackgroundColor:'#fb923c',tension:0.4,yAxisID:'y1',order:1,borderWidth:2}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e22',titleColor:'#f0f0f0',bodyColor:'#888',borderColor:'rgba(255,255,255,0.1)',borderWidth:1}},
+    scales:{
+      x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:10},autoSkip:true,maxTicksLimit:16}},
+      y:{position:'left',grid:{color:gridColor},ticks:{color:tickColor,font:{size:10},callback:v=>v>=1000?Math.round(v/1000)+'k':v}},
+      y1:{position:'right',grid:{display:false},ticks:{color:tickColor,font:{size:10}}}
+    }}
+});
+
+new Chart(document.getElementById('ch2'),{
+  type:'line',
+  data:{labels,datasets:[
+    {label:'Caçadores de Oferta',data:ctrC,borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,0.05)',pointRadius:2,tension:0.4,borderWidth:2,fill:true},
+    {label:'Mostrar a loja',data:ctrM,borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.05)',pointRadius:2,tension:0.4,borderWidth:2,fill:true,borderDash:[5,3]}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e22',titleColor:'#f0f0f0',bodyColor:'#888',borderColor:'rgba(255,255,255,0.1)',borderWidth:1}},
+    scales:{
+      x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:10},autoSkip:true,maxTicksLimit:10}},
+      y:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:10},callback:v=>v+'%'}}
+    }}
+});
+
+new Chart(document.getElementById('ch3'),{
+  type:'bar',
+  data:{labels,datasets:[{data:spents,backgroundColor:'rgba(251,191,36,0.4)',borderColor:'rgba(251,191,36,0.7)',borderWidth:1,borderRadius:3}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e22',titleColor:'#f0f0f0',bodyColor:'#888',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,callbacks:{label:ctx=>'R$ '+ctx.raw.toFixed(2)}}},
+    scales:{
+      x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:10},autoSkip:true,maxTicksLimit:10}},
+      y:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:10},callback:v=>'R$'+v}}
+    }}
+});
+
+new Chart(document.getElementById('ch4'),{
+  type:'bar',
+  data:{labels,datasets:[{data:convs,backgroundColor:'rgba(244,114,182,0.5)',borderColor:'rgba(244,114,182,0.8)',borderWidth:1,borderRadius:3}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e22',titleColor:'#f0f0f0',bodyColor:'#888',borderColor:'rgba(255,255,255,0.1)',borderWidth:1}},
+    scales:{
+      x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:10},autoSkip:true,maxTicksLimit:16}},
+      y:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:10},stepSize:1}}
+    }}
+});
+
+const camps={};
+RAW.forEach(r=>{
+  const k=r[1]==="Caçadores"?"Caçadores de Oferta":"Mostrar a loja";
+  if(!camps[k]) camps[k]={imp:0,clk:0,conv:0,spent:0,ctrs:[]};
+  camps[k].imp+=r[5]; camps[k].clk+=r[3]; camps[k].conv+=r[4]; camps[k].spent+=r[6]; camps[k].ctrs.push(r[7]);
+});
+const rows=Object.entries(camps).map(([name,d],i)=>{
+  const avgCtrC=(d.ctrs.reduce((a,b)=>a+b,0)/d.ctrs.length).toFixed(2);
+  const cpcC=(d.spent/d.clk).toFixed(2);
+  const badge=i===0?'b1':'b2';
+  return `<tr>
+    <td><span class="badge ${badge}">${name}</span></td>
+    <td>${n(d.imp)}</td>
+    <td>${n(d.clk)}</td>
+    <td>${avgCtrC}%</td>
+    <td>${d.conv}</td>
+    <td>R$ ${n(d.spent,2)}</td>
+    <td>R$ ${cpcC}</td>
+  </tr>`;
+}).join('');
+document.getElementById('tbl').innerHTML=`
+  <thead><tr>
+    <th>Campanha</th><th>Impressões</th><th>Cliques</th><th>CTR méd.</th><th>Conversas</th><th>Gasto</th><th>CPC</th>
+  </tr></thead>
+  <tbody>${rows}</tbody>
+  <tfoot><tr style="border-top:1px solid rgba(255,255,255,0.12)">
+    <td style="color:#888;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.06em">Total</td>
+    <td style="font-weight:500">${n(totalImp)}</td>
+    <td style="font-weight:500">${n(totalClk)}</td>
+    <td style="font-weight:500">${avgCtr}%</td>
+    <td style="font-weight:500">${n(totalConv)}</td>
+    <td style="font-weight:500">R$ ${n(totalSpent,2)}</td>
+    <td style="font-weight:500">R$ ${cpc}</td>
+  </tr></tfoot>`;
+</script>
+</body>
+</html>
